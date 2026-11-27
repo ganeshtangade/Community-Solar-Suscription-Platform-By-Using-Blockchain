@@ -271,3 +271,28 @@ class LoginRequest(BaseModel):
     email: str
 
     password: str
+
+class UserResponse(BaseModel):
+
+    id: int
+
+    name: str
+
+    email: str
+
+    phone: Optional[str] = None
+
+    address: Optional[str] = None
+
+    model_config = ConfigDict(
+        from_attributes=True
+    )
+
+
+
+    class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user: UserResponse
+
+

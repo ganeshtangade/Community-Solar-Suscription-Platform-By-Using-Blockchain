@@ -237,3 +237,16 @@ def record_energy_allocation(
         "status":
             receipt["status"]
     }
+
+
+
+    tx_hex = transaction_hash.hex()
+    if not tx_hex.startswith("0x"):
+        tx_hex = "0x" + tx_hex
+
+    return {
+        "transaction_hash": tx_hex,
+        "block_number": receipt["blockNumber"],
+        "status": receipt["status"]
+    }
+

@@ -5,8 +5,9 @@ from sqlalchemy import (
     Integer,
     String,
     Float,
+    ForeignKey,
     DateTime,
-    ForeignKey
+    UniqueConstraint
 )
 
 from sqlalchemy.orm import relationship

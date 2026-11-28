@@ -1,7 +1,9 @@
 import os
+from datetime import datetime, timedelta, timezone
+
 import bcrypt
 import jwt
-from datetime import datetime, timedelta, timezone
+from dotenv import load_dotenv
 from fastapi import Depends, HTTPException
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
@@ -9,11 +11,13 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app import models
 
-SECRET_KEY = os.getenv("STRIPE_SECRET_KEY")
-if not SECRET_KEY:
-    raise ValueError("SECRET_KEY is not set in .env")
+load_dotenv()
 
-ALGO = "HS256"
+SECRET_KEY = os.getenv("SECRET_KEY")
+if not SECRET_KEY:
+    raise ValueError("SECRET_KEY is not set in .env file")
+
+ALGORITHM = "HS256"
 bearer = HTTPBearer()
 
 
@@ -29,27 +33,32 @@ def verify_password(password: str, hashed: str) -> bool:
 
 
 def create_token(user_id: int) -> str:
-    exp = datetime.now(timezone.utc) + timedelta(hours=8)
-    return jwt.encode({"sub": str(user_id), "exp": exp}, SECRET_KEY, algorithm=ALGO)
+    expires = datetime.now(timezone.utc) + timedelta(hours=8)
+    return jwt.encode(
+        {"sub": str(user_id), "exp": expires},
+        SECRET_KEY,
+        algorithm=ALGORITHM,
+    )
 
 
 def get_current_user(
-    cred: HTTPAuthorizationCredentials = Depends(bearer),
+    credentials: HTTPAuthorizationCredentials = Depends(bearer),
     db: Session = Depends(get_db),
 ):
     try:
-        data = jwt.decode(cred.credentials, SECRET_KEY, algorithms=[ALGO])
+        data = jwt.decode(credentials.credentials, SECRET_KEY, algorithms=[ALGORITHM])
     except jwt.PyJWTError:
-        raise HTTPException(401, "Invalid or expired token")
+        raise HTTPException(status_code=401, detail="Invalid or expired token")
+
     user = db.get(models.User, int(data["sub"]))
     if not user:
-        raise HTTPException(401, "User not found")
+        raise HTTPException(status_code=401, detail="User not found")
     return user
 
 
 def require_role(*roles):
     def checker(user=Depends(get_current_user)):
         if user.role not in roles:
-            raise HTTPException(403, "Not allowed")
+            raise HTTPException(status_code=403, detail="You are not allowed to do this")
         return user
     return checker

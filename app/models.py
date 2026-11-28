@@ -5,8 +5,8 @@ from sqlalchemy import (
     Integer,
     String,
     Float,
-    ForeignKey,
     DateTime,
+    ForeignKey,
     UniqueConstraint
 )
 

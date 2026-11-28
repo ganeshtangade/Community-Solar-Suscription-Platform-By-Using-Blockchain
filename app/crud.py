@@ -2,6 +2,8 @@ from sqlalchemy.orm import Session
 
 from app import models, schemas
 
+from app.security import hash_password
+
 
 # =========================================================
 # USERS
@@ -13,16 +15,12 @@ def create_user(
 ):
 
     db_user = models.User(
-
         name=user.name,
-
         email=user.email,
-
         phone=user.phone,
-
         address=user.address,
-
-        password=user.password
+        password=hash_password(user.password),
+        role=user.role
     )
 
     db.add(db_user)
@@ -77,13 +75,10 @@ def create_plan(
 ):
 
     db_plan = models.SubscriptionPlan(
-
         plan_name=plan.plan_name,
-
         monthly_fee=plan.monthly_fee,
-
         energy_share=plan.energy_share,
-
+        share_kw=plan.share_kw,
         description=plan.description
     )
 
@@ -177,118 +172,27 @@ def get_project(
 # SUBSCRIPTIONS
 # =========================================================
 
-def create_subscription(
+def create_project(
     db: Session,
-    subscription: schemas.SubscriptionCreate
+    project: schemas.SolarProjectCreate,
+    owner_id: int | None = None
 ):
-
-    db_subscription = models.Subscription(
-
-        user_id=subscription.user_id,
-
-        project_id=subscription.project_id,
-
-        plan_id=subscription.plan_id,
-
-        status=subscription.status
+    db_project = models.SolarProject(
+        project_name=project.project_name,
+        description=project.description,
+        location=project.location,
+        capacity_kw=project.capacity_kw,
+        total_panels=project.total_panels,
+        energy_rate=project.energy_rate,
+        status=project.status,
+        owner_id=owner_id
     )
 
-    db.add(db_subscription)
-
+    db.add(db_project)
     db.commit()
+    db.refresh(db_project)
 
-    db.refresh(db_subscription)
-
-    return db_subscription
-
-
-def get_subscriptions(
-    db: Session
-):
-
-    return db.query(
-        models.Subscription
-    ).all()
-
-
-def get_subscription(
-    db: Session,
-    subscription_id: int
-):
-
-    return db.query(
-        models.Subscription
-    ).filter(
-        models.Subscription.id == subscription_id
-    ).first()
-
-
-def delete_subscription(
-    db: Session,
-    subscription_id: int
-):
-
-    subscription = db.query(
-        models.Subscription
-    ).filter(
-        models.Subscription.id == subscription_id
-    ).first()
-
-    if subscription:
-
-        db.delete(subscription)
-
-        db.commit()
-
-    return subscription
-
-
-# =========================================================
-# ENERGY GENERATION
-# =========================================================
-
-def create_energy_generation(
-    db: Session,
-    generation: schemas.EnergyGenerationCreate
-):
-
-    db_generation = models.EnergyGeneration(
-
-        project_id=generation.project_id,
-
-        power_kw=generation.power_kw,
-
-        energy_kwh=generation.energy_kwh
-    )
-
-    db.add(db_generation)
-
-    db.commit()
-
-    db.refresh(db_generation)
-
-    return db_generation
-
-
-def get_energy_generations(
-    db: Session
-):
-
-    return db.query(
-        models.EnergyGeneration
-    ).all()
-
-
-def get_energy_generation(
-    db: Session,
-    generation_id: int
-):
-
-    return db.query(
-        models.EnergyGeneration
-    ).filter(
-        models.EnergyGeneration.id == generation_id
-    ).first()
+    return db_project
 
 
 # =========================================================

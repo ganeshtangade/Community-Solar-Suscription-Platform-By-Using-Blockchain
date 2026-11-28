@@ -54,8 +54,11 @@ class User(Base):
         String(255),
         nullable=False
     )
-
-    role = Column(String(20), nullable=False, default="subscriber")
+    role = Column(
+        String(20),
+        nullable=False,
+        default="subscriber"
+    )
 
     subscriptions = relationship(
         "Subscription",
@@ -92,7 +95,11 @@ class SubscriptionPlan(Base):
         nullable=False
     )
 
-    share_kw = Column(Float, nullable=False, default=1.0)
+    share_kw = Column(
+        Float,
+        nullable=False,
+        default=1.0
+    )
 
     description = Column(
         String(500),
@@ -154,7 +161,11 @@ class SolarProject(Base):
         default="Active"
     )
 
-    owner_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    owner_id = Column(
+        Integer,
+        ForeignKey("users.id"),
+        nullable=True
+    )
 
     created_at = Column(
         DateTime,
@@ -270,7 +281,10 @@ class EnergyGeneration(Base):
         nullable=False
     )
 
-    unallocated_kwh = Column(Float, default=0)
+    unallocated_kwh = Column(
+        Float,
+        default=0
+    )
 
     recorded_at = Column(
         DateTime,
@@ -300,6 +314,14 @@ class EnergyAllocation(Base):
         Integer,
         primary_key=True,
         index=True
+    )
+
+    __table_args__ = (
+        UniqueConstraint(
+            "generation_id",
+            "subscription_id",
+            name="uq_generation_subscription"
+        ),
     )
 
     generation_id = Column(

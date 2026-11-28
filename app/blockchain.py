@@ -161,10 +161,9 @@ def record_energy_allocation(
     # -----------------------------------------------------
 
     nonce = w3.eth.get_transaction_count(
-        wallet_address
+        wallet_address,
+        "pending"
     )
-
-
     # -----------------------------------------------------
     # BUILD TRANSACTION
     # -----------------------------------------------------
